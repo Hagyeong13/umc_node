@@ -19,10 +19,22 @@ export const getRegion = async (regionId:number) : Promise<any | null> => {
 export const addStore = async (regionId : number, data:CreateStoreRequest) => {
     const [stores] = await pool.query<ResultSetHeader>(
         `INSERT INTO store (region_id, name, ceo_number, category, created_at, updated_at) VALUES (?,?,?,?);`,
-        [regionId, data.name, data.ceoNumber, data.category, data.created_at, data.updated_at]
+        [regionId, data.name, data.ceoNumber, data.category]
     );
 
     return stores.insertId;
 }
 
 // 3. 추가된 가게 정보 응답
+export const getStore = async (storeId: number): Promise<any | null> => {
+  const [stores] = await pool.query<RowDataPacket[]>(
+    `SELECT * FROM store WHERE store_id = ?;`,
+    [storeId]
+  );
+
+  if (stores.length === 0) {
+    return null;
+  }
+
+  return stores[0];
+};
