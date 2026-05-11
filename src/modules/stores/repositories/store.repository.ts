@@ -18,7 +18,7 @@ export const getRegion = async (regionId:number) : Promise<any | null> => {
 // 2. 가게 추가
 export const addStore = async (regionId : number, data:CreateStoreRequest) => {
     const [stores] = await pool.query<ResultSetHeader>(
-        `INSERT INTO store (region_id, name, ceo_number, category, created_at, updated_at) VALUES (?,?,?,?);`,
+        `INSERT INTO store (region_id, name, ceo_number, category) VALUES (?,?,?,?);`,
         [regionId, data.name, data.ceoNumber, data.category]
     );
 
