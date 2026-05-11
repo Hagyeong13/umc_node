@@ -2,7 +2,7 @@ export interface CreateReviewRequest {
   userId: number;
   star: number;
   content: string;
-  picture?: string;
+  picture?: string | null;
 }
 
 export interface ReviewRow {
