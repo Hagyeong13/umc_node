@@ -5,7 +5,7 @@ import { ChallengeMissionRequest } from "../dtos/mission.dto.js";
 // 1. 미션 존재
 export const getMission = async (missionId:number):Promise<any|null>=>{
     const [missions]=await pool.query<RowDataPacket[]>(
-        `SELECT * FROM mission WHERE missionId = ?;`,
+        `SELECT * FROM mission WHERE  mission_id = ?;`,
         [missionId]
     );
 

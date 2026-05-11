@@ -8,7 +8,7 @@ import { bodyToChallengeMission, ChallengeMissionRequest } from "../dtos/mission
 // 2) body를 DTO로 정리해서 service에 넘기기
 // 3) 성공 응답 보내기
 
-export const handleCreateStore= async (req: Request, res: Response, next: NextFunction ) => {
+export const handleCreateMission= async (req: Request, res: Response, next: NextFunction ) => {
     try {
     // 1) missionId 꺼내기
     const missionId = Number(req.params.missionId);
