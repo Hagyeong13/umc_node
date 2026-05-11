@@ -2,6 +2,8 @@ export interface CreateStoreRequest {
   name: string;
   ceoNumber: number;
   category: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface StoreRow {
@@ -19,6 +21,8 @@ export const bodyToStore = (body: CreateStoreRequest) => {
     name: body.name,
     ceoNumber: body.ceoNumber,
     category: body.category,
+    created_at: body.created_at,
+    updated_at: body.updated_at||null,
   };
 };
 
@@ -30,6 +34,6 @@ export const responseFromStore = (store: StoreRow) => {
     ceoNumber: store.ceo_number,
     category: store.category,
     createdAt: store.created_at,
-    updatedAt: store.updated_at,
+    updatedAt: store.updated_at||null,
   };
 };

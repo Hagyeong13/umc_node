@@ -1,10 +1,11 @@
 import { ResultSetHeader, RowDataPacket } from "mysql2";
 import { pool } from "../../../db.config.js";
+import { CreateStoreRequest } from "../dtos/store.dto.js";
 
 // 1. 지역이 존재하는지 확인
 export const getRegion = async (regionId:number) : Promise<any | null> => {
     const [regions] = await pool.query<RowDataPacket[]>(
-        `SELECT * FROM region WHERE region_id = ?`,
+        `SELECT * FROM region WHERE region_id = ?;`,
         [regionId]
     );
 
@@ -15,4 +16,13 @@ export const getRegion = async (regionId:number) : Promise<any | null> => {
 };
 
 // 2. 가게 추가
+export const addStore = async (regionId : number, data:CreateStoreRequest) => {
+    const [stores] = await pool.query<ResultSetHeader>(
+        `INSERT INTO store (region_id, name, ceo_number, category, created_at, updated_at) VALUES (?,?,?,?);`,
+        [regionId, data.name, data.ceoNumber, data.category, data.created_at, data.updated_at]
+    );
+
+    return stores.insertId;
+}
+
 // 3. 추가된 가게 정보 응답
