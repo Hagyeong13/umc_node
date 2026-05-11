@@ -29,3 +29,14 @@ export const addReview = async ( storeId: number, data: CreateReviewRequest ): P
 };
 
 //3) 리뷰 반환
+export const getReview = async (reviewId : number) : Promise<any|null> => {
+    const [reviews] = await pool.query<RowDataPacket[]>(
+        `SELECT * FROM review WHERE review_id = ?;`,
+        [reviewId]
+    );
+
+    if(reviews.length===0)
+        return null;
+
+    return reviews[0];
+}  
