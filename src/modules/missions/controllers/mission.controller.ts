@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { StatusCodes } from "http-status-codes";
-import { challengeMission } from "../services/mission.service.js";
+import { challengeMission, listOngoingUserMissions, listStoreMissions } from "../services/mission.service.js";
 import { bodyToChallengeMission, ChallengeMissionRequest } from "../dtos/mission.dto.js";
 
 // 핸들러 만들기
@@ -29,3 +29,49 @@ export const handleCreateMission= async (req: Request, res: Response, next: Next
   }
 }
 
+// 특정 가게의 미션 목록 조회
+export const handleListStoreMissions = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const storeId = parseInt(req.params.storeId as string, 10);
+
+    const cursor =
+      typeof req.query.cursor === "string"
+        ? parseInt(req.query.cursor, 10)
+        : 0;
+
+    const missions = await listStoreMissions(storeId, cursor);
+
+    res.status(StatusCodes.OK).json(missions);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// 내가 진행 중인 미션 목록 조회
+export const handleListOngoingUserMissions = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const userId = parseInt(req.params.userId as string, 10);
+
+    const cursor =
+      typeof req.query.cursor === "string"
+        ? parseInt(req.query.cursor, 10)
+        : 0;
+
+    const missions = await listOngoingUserMissions(
+      userId,
+      cursor
+    );
+
+    res.status(StatusCodes.OK).json(missions);
+  } catch (err) {
+    next(err);
+  }
+};

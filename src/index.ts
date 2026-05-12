@@ -3,8 +3,8 @@ import express, { Express, Request, Response } from "express";
 import cors from "cors";
 import { handleUserSignUp } from "./modules/users/controllers/user.controller.js";
 import { handleCreateReview } from "./modules/reviews/controllers/review.controller.js";
-import { handleCreateMission } from "./modules/missions/controllers/mission.controller.js";
-import { handleListStoreReviews } from "./modules/stores/controllers/store.controller.js";
+import { handleCreateMission, handleListOngoingUserMissions, handleListStoreMissions } from "./modules/missions/controllers/mission.controller.js";
+import { handleCreateStore, handleListStoreReviews } from "./modules/stores/controllers/store.controller.js";
 
 // 1. 환경 변수 설정
 dotenv.config();
@@ -24,10 +24,12 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 app.post("/api/v1/users/signup", handleUserSignUp);
-//app.post("/api/v1/regions/:regionId/stores", handleCreateStore);
+app.post("/api/v1/regions/:regionId/stores", handleCreateStore);
 app.post("/api/v1/stores/:storeId/reviews", handleCreateReview);
 app.post("/api/v1/missions/:missionId/challenge", handleCreateMission);
 app.get("/api/v1/stores/:storeId/reviews", handleListStoreReviews);
+app.get("/api/v1/stores/:storeId/missions", handleListStoreMissions);
+app.get("/api/v1/users/:userId/missions/ongoing", handleListOngoingUserMissions);
 
 // 4. 서버 시작
 app.listen(port, () => {

@@ -1,4 +1,3 @@
-import { ResultSetHeader, RowDataPacket } from "mysql2";
 import { prisma } from "../../../db.config.js";
 import { ChallengeMissionRequest } from "../dtos/mission.dto.js";
 
@@ -45,5 +44,51 @@ export const getUserMissionById = async (
     where: {
       userMissionId,
     },
+  });
+};
+
+// 특정 가게의 미션 목록 조회
+export const getStoreMissions = async (
+  storeId: number,
+  cursor: number
+) => {
+  return await prisma.mission.findMany({
+    where: {
+      storeId,
+      missionId: {
+        gt: cursor,
+      },
+    },
+    orderBy: {
+      missionId: "asc",
+    },
+    take: 5,
+  });
+};
+
+// 내가 진행 중인 미션 목록 조회
+export const getOngoingUserMissions = async (
+  userId: number,
+  cursor: number
+) => {
+  return await prisma.userMission.findMany({
+    where: {
+      userId,
+      status: "READY",
+      userMissionId: {
+        gt: cursor,
+      },
+    },
+    include: {
+      mission: {
+        include: {
+          store: true,
+        },
+      },
+    },
+    orderBy: {
+      userMissionId: "asc",
+    },
+    take: 5,
   });
 };

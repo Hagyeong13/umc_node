@@ -4,8 +4,6 @@
 // 3) 응답으로 추가된 가게 정보 전달
 
 import { CreateStoreRequest, responseFromReviews, responseFromStore, ReviewListResponse } from "../dtos/store.dto.js";
-import { getAllStoreReviews } from "../repositories/store.repository.js";
-/*
 import { addStore, getAllStoreReviews, getRegion, getStore } from "../repositories/store.repository.js";
 
 export const createStore = async (regionId : number, data : CreateStoreRequest) => {
@@ -30,7 +28,6 @@ export const createStore = async (regionId : number, data : CreateStoreRequest) 
     return responseFromStore(store);
 };
 
- */
 export const listStoreReviews = async (
   storeId: number,
   cursor: number
