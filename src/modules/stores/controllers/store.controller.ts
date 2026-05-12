@@ -1,12 +1,16 @@
 import { Request, Response, NextFunction } from "express";
 import { StatusCodes } from "http-status-codes";
-import { createStore } from "../services/store.service.js";
-import { bodyToStore, CreateStoreRequest } from "../dtos/store.dto.js";
+import { listStoreReviews } from "../services/store.service.js";
+
 
 // 핸들러 만들기
 // 1) regionId 꺼내기
 // 2) body를 DTO로 정리해서 service에 넘기기
 // 3) 성공 응답 보내기
+
+/*
+import { createStore, listStoreReviews } from "../services/store.service.js";
+import { bodyToStore, CreateStoreRequest } from "../dtos/store.dto.js";
 
 export const handleCreateStore= async (req: Request, res: Response, next: NextFunction ) => {
     try {
@@ -28,4 +32,21 @@ export const handleCreateStore= async (req: Request, res: Response, next: NextFu
     next(err);
   }
 }
+  
+ */
 
+export const handleListStoreReviews = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const storeId = parseInt(req.params.storeId as string, 10);
+
+    const reviews = await listStoreReviews(storeId);
+
+    res.status(StatusCodes.OK).json(reviews);
+  } catch (err) {
+    next(err);
+  }
+};

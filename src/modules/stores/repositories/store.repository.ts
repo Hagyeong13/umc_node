@@ -1,6 +1,8 @@
 import { ResultSetHeader, RowDataPacket } from "mysql2";
-import { pool } from "../../../db.config.js";
+import { prisma } from "../../../db.config.js";
 import { CreateStoreRequest } from "../dtos/store.dto.js";
+
+/*
 
 // 1. 지역이 존재하는지 확인
 export const getRegion = async (regionId:number) : Promise<any | null> => {
@@ -37,4 +39,20 @@ export const getStore = async (storeId: number): Promise<any | null> => {
   }
 
   return stores[0];
+};
+
+ */
+
+export const getAllStoreReviews = async (storeId: number) => {
+  return await prisma.review.findMany({
+    where: {
+      storeId: storeId,
+    },
+    include: {
+      user: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
 };

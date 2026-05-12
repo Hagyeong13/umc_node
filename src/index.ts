@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 import express, { Express, Request, Response } from "express";
 import cors from "cors";
 import { handleUserSignUp } from "./modules/users/controllers/user.controller.js";
-import { handleCreateStore } from "./modules/stores/controllers/store.controller.js";
+import { handleListStoreReviews } from "./modules/stores/controllers/store.controller.js";
 import { handleCreateReview } from "./modules/reviews/controllers/review.controller.js";
 import { handleCreateMission } from "./modules/missions/controllers/mission.controller.js";
 
@@ -24,9 +24,10 @@ app.get("/", (req: Request, res: Response) => {
 });
 
 app.post("/api/v1/users/signup", handleUserSignUp);
-app.post("/api/v1/regions/:regionId/stores", handleCreateStore);
+//app.post("/api/v1/regions/:regionId/stores", handleCreateStore);
 app.post("/api/v1/stores/:storeId/reviews", handleCreateReview);
 app.post("/api/v1/missions/:missionId/challenge", handleCreateMission);
+app.get("/api/v1/stores/:storeId/reviews", handleListStoreReviews);
 
 // 4. 서버 시작
 app.listen(port, () => {

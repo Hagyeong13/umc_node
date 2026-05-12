@@ -3,8 +3,10 @@
 // 2) 없음 에러 있음 addStore
 // 3) 응답으로 추가된 가게 정보 전달
 
-import { CreateStoreRequest, responseFromStore } from "../dtos/store.dto.js";
-import { addStore, getRegion, getStore } from "../repositories/store.repository.js";
+import { CreateStoreRequest, responseFromReviews, responseFromStore, ReviewListResponse } from "../dtos/store.dto.js";
+import { getAllStoreReviews } from "../repositories/store.repository.js";
+/*
+import { addStore, getAllStoreReviews, getRegion, getStore } from "../repositories/store.repository.js";
 
 export const createStore = async (regionId : number, data : CreateStoreRequest) => {
     //1) 지역 id 받은 거 이미 존재하는지
@@ -26,4 +28,13 @@ export const createStore = async (regionId : number, data : CreateStoreRequest) 
     }
 
     return responseFromStore(store);
+};
+
+ */
+export const listStoreReviews = async (
+  storeId: number
+): Promise<ReviewListResponse> => {
+  const reviews = await getAllStoreReviews(storeId);
+
+  return responseFromReviews(reviews);
 };

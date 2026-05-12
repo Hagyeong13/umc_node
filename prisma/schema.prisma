@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -13,7 +8,7 @@ datasource db {
 }
 
 model User {
-  userId        BigInt      @id @default(autoincrement()) @map("user_id")
+  userId        Int         @id @default(autoincrement()) @map("user_id")
   name          String      @db.VarChar(50)
   gender        Gender
   birth         DateTime?   @db.Date
@@ -40,7 +35,7 @@ model User {
 }
 
 model Region {
-  regionId  BigInt    @id @default(autoincrement()) @map("region_id")
+  regionId  Int       @id @default(autoincrement()) @map("region_id")
   name      String    @db.VarChar(100)
   createdAt DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
@@ -51,8 +46,8 @@ model Region {
 }
 
 model Store {
-  storeId   BigInt    @id @default(autoincrement()) @map("store_id")
-  regionId  BigInt?   @map("region_id")
+  storeId   Int       @id @default(autoincrement()) @map("store_id")
+  regionId  Int?      @map("region_id")
   name      String?   @db.VarChar(100)
   ceoNumber Int?      @map("ceo_number")
   category  String?   @db.VarChar(50)
@@ -68,8 +63,8 @@ model Store {
 }
 
 model Mission {
-  missionId BigInt    @id @default(autoincrement()) @map("mission_id")
-  storeId   BigInt?   @map("store_id")
+  missionId Int       @id @default(autoincrement()) @map("mission_id")
+  storeId   Int?      @map("store_id")
   content   String?   @db.VarChar(255)
   point     Int?
   deadline  DateTime? @db.Timestamp(0)
@@ -84,9 +79,9 @@ model Mission {
 }
 
 model UserMission {
-  userMissionId BigInt             @id @default(autoincrement()) @map("user_mission_id")
-  userId        BigInt?            @map("user_id")
-  missionId     BigInt?            @map("mission_id")
+  userMissionId Int                @id @default(autoincrement()) @map("user_mission_id")
+  userId        Int?               @map("user_id")
+  missionId     Int?               @map("mission_id")
   status        UserMissionStatus? @default(READY)
   createdAt     DateTime?          @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt     DateTime?          @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
@@ -100,9 +95,9 @@ model UserMission {
 }
 
 model Review {
-  reviewId  BigInt    @id @default(autoincrement()) @map("review_id")
-  userId    BigInt?   @map("user_id")
-  storeId   BigInt?   @map("store_id")
+  reviewId  Int       @id @default(autoincrement()) @map("review_id")
+  userId    Int?      @map("user_id")
+  storeId   Int?      @map("store_id")
   star      Int?
   content   String?   @db.VarChar(255)
   picture   String?   @db.VarChar(255)
@@ -119,8 +114,8 @@ model Review {
 }
 
 model Reply {
-  replyId   BigInt    @id @default(autoincrement()) @map("reply_id")
-  reviewId  BigInt?   @map("review_id")
+  replyId   Int       @id @default(autoincrement()) @map("reply_id")
+  reviewId  Int?      @map("review_id")
   content   String?   @db.VarChar(255)
   createdAt DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
@@ -132,8 +127,8 @@ model Reply {
 }
 
 model Inquiry {
-  inquiryId BigInt         @id @default(autoincrement()) @map("inquiry_id")
-  userId    BigInt?        @map("user_id")
+  inquiryId Int            @id @default(autoincrement()) @map("inquiry_id")
+  userId    Int?           @map("user_id")
   title     String?        @db.VarChar(100)
   category  String?        @db.VarChar(50)
   content   String?        @db.VarChar(255)
@@ -149,7 +144,7 @@ model Inquiry {
 }
 
 model FoodCategory {
-  foodCategoryId BigInt   @id @default(autoincrement()) @map("food_category_id")
+  foodCategoryId Int      @id @default(autoincrement()) @map("food_category_id")
   food           FoodEnum
 
   preferFoodCategories PreferFoodCategory[]
@@ -158,9 +153,9 @@ model FoodCategory {
 }
 
 model PreferFoodCategory {
-  preferFoodCategoryId BigInt    @id @default(autoincrement()) @map("prefer_food_category_id")
-  userId               BigInt?   @map("user_id")
-  foodCategoryId       BigInt?   @map("food_category_id")
+  preferFoodCategoryId Int       @id @default(autoincrement()) @map("prefer_food_category_id")
+  userId               Int?      @map("user_id")
+  foodCategoryId       Int?      @map("food_category_id")
   createdAt            DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
   updatedAt            DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
