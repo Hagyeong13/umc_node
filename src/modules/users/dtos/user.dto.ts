@@ -26,9 +26,13 @@ export const bodyToUser = (body: UserSignUpRequest) => {
 };
 
 //responseFromUser 구현해보기
-export const responseFromUser = (user: any, preferences: number[]) => {
-  return {
-    user,
-    preferences,
-  };
-};
+export const responseFromUser= (data: {user:any, preferences: any[]}) => {
+    const perferCategory= data.preferences.map((p)=>p.foodCategory.name);
+
+    return {
+        email: data.user.email,
+        name: data.user.name,
+        preferCategory: perferCategory,
+    }
+
+}
