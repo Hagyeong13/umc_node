@@ -13,36 +13,200 @@ datasource db {
 }
 
 model User {
-  id            Int      @id @default(autoincrement())
-  email         String   @unique(map: "email") @db.VarChar(255)
-  name          String   @db.VarChar(100)
-  gender        String   @db.VarChar(15)
-  birth         DateTime @db.Date
-  address       String   @db.VarChar(255)
-  detailAddress String?  @map("detail_address") @db.VarChar(255)
-  phoneNumber   String   @map("phone_number") @db.VarChar(15)
+  userId        BigInt      @id @default(autoincrement()) @map("user_id")
+  name          String      @db.VarChar(50)
+  gender        Gender
+  birth         DateTime?   @db.Date
+  address       String?     @db.VarChar(255)
+  email         String?     @unique @db.VarChar(100)
+  phoneNumber   String?     @map("phone_number") @db.VarChar(20)
+  point         Int?        @default(0)
+  nickname      String?     @db.VarChar(50)
+  status        UserStatus? @default(ACTIVE)
+  inactiveDate  DateTime?   @map("inactive_date") @db.Timestamp(0)
+  createdAt     DateTime?   @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt     DateTime?   @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+  socialUid     String?     @map("social_uid") @db.VarChar(100)
+  socialType    SocialType? @map("social_type")
+  agree         Agree?      @default(N)
+  detailAddress String?     @map("detail_address") @db.VarChar(255)
 
-  userFavorCategories UserFavorCategory[]
+  userMissions         UserMission[]
+  reviews              Review[]
+  inquiries            Inquiry[]
+  preferFoodCategories PreferFoodCategory[]
+
   @@map("user")
 }
 
-model FoodCategory {
-  id   Int    @id @default(autoincrement())
-  name String @db.VarChar(100)
+model Region {
+  regionId  BigInt    @id @default(autoincrement()) @map("region_id")
+  name      String    @db.VarChar(100)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
-  userFavorCategories UserFavorCategory[]
+  stores Store[]
+
+  @@map("region")
+}
+
+model Store {
+  storeId   BigInt    @id @default(autoincrement()) @map("store_id")
+  regionId  BigInt?   @map("region_id")
+  name      String?   @db.VarChar(100)
+  ceoNumber Int?      @map("ceo_number")
+  category  String?   @db.VarChar(50)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  region   Region?   @relation(fields: [regionId], references: [regionId])
+  missions Mission[]
+  reviews  Review[]
+
+  @@index([regionId])
+  @@map("store")
+}
+
+model Mission {
+  missionId BigInt    @id @default(autoincrement()) @map("mission_id")
+  storeId   BigInt?   @map("store_id")
+  content   String?   @db.VarChar(255)
+  point     Int?
+  deadline  DateTime? @db.Timestamp(0)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  store        Store?        @relation(fields: [storeId], references: [storeId])
+  userMissions UserMission[]
+
+  @@index([storeId])
+  @@map("mission")
+}
+
+model UserMission {
+  userMissionId BigInt             @id @default(autoincrement()) @map("user_mission_id")
+  userId        BigInt?            @map("user_id")
+  missionId     BigInt?            @map("mission_id")
+  status        UserMissionStatus? @default(READY)
+  createdAt     DateTime?          @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt     DateTime?          @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  user    User?    @relation(fields: [userId], references: [userId])
+  mission Mission? @relation(fields: [missionId], references: [missionId])
+
+  @@index([userId])
+  @@index([missionId])
+  @@map("user_mission")
+}
+
+model Review {
+  reviewId  BigInt    @id @default(autoincrement()) @map("review_id")
+  userId    BigInt?   @map("user_id")
+  storeId   BigInt?   @map("store_id")
+  star      Int?
+  content   String?   @db.VarChar(255)
+  picture   String?   @db.VarChar(255)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  user    User?   @relation(fields: [userId], references: [userId])
+  store   Store?  @relation(fields: [storeId], references: [storeId])
+  replies Reply[]
+
+  @@index([userId])
+  @@index([storeId])
+  @@map("review")
+}
+
+model Reply {
+  replyId   BigInt    @id @default(autoincrement()) @map("reply_id")
+  reviewId  BigInt?   @map("review_id")
+  content   String?   @db.VarChar(255)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  review Review? @relation(fields: [reviewId], references: [reviewId])
+
+  @@index([reviewId])
+  @@map("reply")
+}
+
+model Inquiry {
+  inquiryId BigInt         @id @default(autoincrement()) @map("inquiry_id")
+  userId    BigInt?        @map("user_id")
+  title     String?        @db.VarChar(100)
+  category  String?        @db.VarChar(50)
+  content   String?        @db.VarChar(255)
+  status    InquiryStatus? @default(WAIT)
+  picture   String?        @db.VarChar(255)
+  createdAt DateTime?      @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt DateTime?      @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
+
+  user User? @relation(fields: [userId], references: [userId])
+
+  @@index([userId])
+  @@map("inquiry")
+}
+
+model FoodCategory {
+  foodCategoryId BigInt   @id @default(autoincrement()) @map("food_category_id")
+  food           FoodEnum
+
+  preferFoodCategories PreferFoodCategory[]
 
   @@map("food_category")
 }
 
-model UserFavorCategory {
-  id             Int          @id @default(autoincrement())
-  user           User         @relation(fields: [userId], references: [id])
-  userId         Int          @map("user_id")
-  foodCategory   FoodCategory @relation(fields: [foodCategoryId], references: [id])
-  foodCategoryId Int          @map("food_category_id")
+model PreferFoodCategory {
+  preferFoodCategoryId BigInt    @id @default(autoincrement()) @map("prefer_food_category_id")
+  userId               BigInt?   @map("user_id")
+  foodCategoryId       BigInt?   @map("food_category_id")
+  createdAt            DateTime? @default(now()) @map("created_at") @db.Timestamp(0)
+  updatedAt            DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(0)
 
-  @@index([foodCategoryId], map: "f_category_id")
-  @@index([userId], map: "user_id")
-  @@map("user_favor_category")
+  user         User?         @relation(fields: [userId], references: [userId])
+  foodCategory FoodCategory? @relation(fields: [foodCategoryId], references: [foodCategoryId])
+
+  @@index([userId])
+  @@index([foodCategoryId])
+  @@map("prefer_food_category")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum SocialType {
+  KAKAO
+  GOOGLE
+  NAVER
+}
+
+enum Agree {
+  Y
+  N
+}
+
+enum UserMissionStatus {
+  READY
+  DONE
+}
+
+enum InquiryStatus {
+  WAIT
+  DONE
+}
+
+enum FoodEnum {
+  KOREAN   @map("한식")
+  CHINESE  @map("중식")
+  JAPANESE @map("일식")
+  WESTERN  @map("양식")
+  SNACK    @map("분식")
 }
