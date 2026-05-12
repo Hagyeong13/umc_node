@@ -15,7 +15,7 @@ export interface StoreRow {
 }
 
 export interface ReviewListResponse {
-  reviews: {
+  data: {
     reviewId: number;
     userId: number | null;
     storeId: number | null;
@@ -24,6 +24,9 @@ export interface ReviewListResponse {
     content: string | null;
     picture: string | null;
   }[];
+  pagination: {
+    cursor: number | null;
+  };
 }
 
 export const bodyToStore = (body: CreateStoreRequest) => {
@@ -47,17 +50,24 @@ export const responseFromStore = (store: StoreRow) => {
 };
 
 export const responseFromReviews = (reviews: any[]): ReviewListResponse => {
+  const data = reviews.map((review) => ({
+    reviewId: review.reviewId,
+    userId: review.userId,
+    storeId: review.storeId,
+    userName: review.user?.name ?? null,
+    star: review.star,
+    content: review.content,
+    picture: review.picture,
+    createdAt: review.createdAt,
+    updatedAt: review.updatedAt,
+  }));
+
+  const lastReview = data[data.length - 1];
+
   return {
-    reviews: reviews.map((review) => ({
-      reviewId: review.reviewId,
-      userId: review.userId,
-      storeId: review.storeId,
-      userName: review.user?.name ?? null,
-      star: review.star,
-      content: review.content,
-      picture: review.picture,
-      createdAt: review.createdAt,
-      updatedAt: review.updatedAt,
-    })),
+    data,
+    pagination: {
+      cursor: lastReview ? lastReview.reviewId : null,
+    },
   };
 };

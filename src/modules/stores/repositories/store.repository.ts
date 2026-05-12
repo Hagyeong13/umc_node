@@ -43,16 +43,23 @@ export const getStore = async (storeId: number): Promise<any | null> => {
 
  */
 
-export const getAllStoreReviews = async (storeId: number) => {
+export const getAllStoreReviews = async (
+  storeId: number,
+  cursor: number
+) => {
   return await prisma.review.findMany({
     where: {
-      storeId: storeId,
+      storeId,
+      reviewId: {
+        gt: cursor,
+      },
     },
     include: {
       user: true,
     },
     orderBy: {
-      createdAt: "desc",
+      reviewId: "asc",
     },
+    take: 5,
   });
 };

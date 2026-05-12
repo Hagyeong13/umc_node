@@ -32,9 +32,10 @@ export const createStore = async (regionId : number, data : CreateStoreRequest) 
 
  */
 export const listStoreReviews = async (
-  storeId: number
+  storeId: number,
+  cursor: number
 ): Promise<ReviewListResponse> => {
-  const reviews = await getAllStoreReviews(storeId);
+  const reviews = await getAllStoreReviews(storeId, cursor);
 
   return responseFromReviews(reviews);
 };
