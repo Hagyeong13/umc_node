@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { StatusCodes } from "http-status-codes";
-import { createReview } from "../services/review.service.js";
+import { createReview, listMyReviews } from "../services/review.service.js";
 import { bodyToReview, CreateReviewRequest } from "../dtos/review.dto.js";
 
 // 핸들러 만들기
@@ -28,3 +28,24 @@ export const handleCreateReview= async (req: Request, res: Response, next: NextF
     next(err);
   }
 }
+
+export const handleListMyReviews = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const userId = parseInt(req.params.userId as string, 10);
+
+    const cursor =
+      typeof req.query.cursor === "string"
+        ? parseInt(req.query.cursor, 10)
+        : 0;
+
+    const reviews = await listMyReviews(userId, cursor);
+
+    res.status(StatusCodes.OK).json(reviews);
+  } catch (err) {
+    next(err);
+  }
+};

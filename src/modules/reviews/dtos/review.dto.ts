@@ -37,3 +37,43 @@ export const responseFromReview = (review: ReviewRow) => {
     updatedAt: review.updated_at,
   };
 };
+
+export interface MyReviewListResponse {
+  data: {
+    reviewId: number;
+    userId: number | null;
+    storeId: number | null;
+    storeName: string | null;
+    star: number | null;
+    content: string | null;
+    picture: string | null;
+    createdAt: Date | null;
+  }[];
+  pagination: {
+    cursor: number | null;
+  };
+}
+
+export const responseFromMyReviews = (
+  reviews: any[]
+): MyReviewListResponse => {
+  const data = reviews.map((review) => ({
+    reviewId: review.reviewId,
+    userId: review.userId,
+    storeId: review.storeId,
+    storeName: review.store?.name ?? null,
+    star: review.star,
+    content: review.content,
+    picture: review.picture,
+    createdAt: review.createdAt,
+  }));
+
+  const lastReview = data[data.length - 1];
+
+  return {
+    data,
+    pagination: {
+      cursor: lastReview ? lastReview.reviewId : null,
+    },
+  };
+};

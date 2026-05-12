@@ -1,6 +1,3 @@
-// 리뷰 달기
-
-import { ResultSetHeader, RowDataPacket } from "mysql2"
 import { prisma } from "../../../db.config.js"
 import { CreateReviewRequest } from "../dtos/review.dto.js";
 
@@ -36,3 +33,24 @@ export const getReview = async (reviewId : number) : Promise<any|null> => {
         }
     })
 }  
+
+export const getMyReviews = async (
+  userId: number,
+  cursor: number
+) => {
+  return await prisma.review.findMany({
+    where: {
+      userId,
+      reviewId: {
+        gt: cursor,
+      },
+    },
+    include: {
+      store: true,
+    },
+    orderBy: {
+      reviewId: "asc",
+    },
+    take: 5,
+  });
+};

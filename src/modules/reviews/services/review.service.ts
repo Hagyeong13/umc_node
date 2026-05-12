@@ -1,5 +1,5 @@
-import { CreateReviewRequest, responseFromReview } from "../dtos/review.dto.js";
-import { addReview, getReview, getStore } from "../repositories/review.repository.js";
+import { CreateReviewRequest, MyReviewListResponse, responseFromMyReviews, responseFromReview } from "../dtos/review.dto.js";
+import { addReview, getMyReviews, getReview, getStore } from "../repositories/review.repository.js";
 
 export const createReview = async (storeId:number,data:CreateReviewRequest) => {
     
@@ -18,3 +18,12 @@ export const createReview = async (storeId:number,data:CreateReviewRequest) => {
 
     return responseFromReview(review);
 }
+
+export const listMyReviews = async (
+  userId: number,
+  cursor: number
+): Promise<MyReviewListResponse> => {
+  const reviews = await getMyReviews(userId, cursor);
+
+  return responseFromMyReviews(reviews);
+};
