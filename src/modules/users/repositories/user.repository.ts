@@ -24,16 +24,16 @@ export const addUser = async (data: any) => {
     } 
   });
 
-  return created.id;
+  return created.userId;
 };
 
 export const getUser = async (userId: number) => {
-  return await prisma.user.findFirstOrThrow({ where: { id: userId } });
+  return await prisma.user.findFirstOrThrow({ where: { userId: userId } });
 };
 
 // 음식 선호 카테고리 매핑
 export const setPreference = async (userId: number, foodCategoryId: number) => {
-  await prisma.userFavorCategory.create({
+  await prisma.preferFoodCategory.create({
     data: {
       userId: userId,
       foodCategoryId: foodCategoryId,
@@ -43,10 +43,10 @@ export const setPreference = async (userId: number, foodCategoryId: number) => {
 
 // 사용자 선호 카테고리 반환 (JOIN)
 export const getUserPreferencesByUserId = async (userId: number) => {
-  return await prisma.userFavorCategory.findMany({
+  return await prisma.preferFoodCategory.findMany({
     where: { userId: userId },
     include: {
-      foodCategory: true, // 💡 핵심: JOIN 대신 include를 써서 연관 데이터를 가져옵니다!
+      foodCategory: true,
     },
     orderBy: { foodCategoryId: "asc" },
   });
