@@ -1,10 +1,10 @@
 import dotenv from "dotenv";
 import express, { Express, Request, Response } from "express";
 import cors from "cors";
-import { handleUserSignUp } from "./modules/users/controllers/user.controller.js";
 import { handleCreateReview, handleListMyReviews } from "./modules/reviews/controllers/review.controller.js";
 import { handleCreateMission, handleListOngoingUserMissions, handleListStoreMissions } from "./modules/missions/controllers/mission.controller.js";
 import { handleCreateStore, handleListStoreReviews } from "./modules/stores/controllers/store.controller.js";
+import { RegisterRoutes } from "./generated/routes.js";
 
 // 1. 환경 변수 설정
 dotenv.config();
@@ -18,12 +18,15 @@ app.use(express.static('public'));    // 정적 파일 접근
 app.use(express.json());              // request의 본문을 json으로 해석할 수 있도록 함(JSON 형태의 요청 body를 파싱하기 위함)     
 app.use(express.urlencoded({ extended: false })); // 단순 객체 문자열 형태로 본문 데이터 해석
 
+const router = express.Router();
+RegisterRoutes(router); 
+app.use("/api/v1", router);
+
 // 3. 기본 라우트
-app.get("/", (req: Request, res: Response) => {
-  res.send("Hello World! This is TypeScript Server!");
+app.listen(port, () => {
+  console.log(`[server]: Server is running at <http://localhost>:${port}`);
 });
 
-app.post("/api/v1/users/signup", handleUserSignUp);
 app.post("/api/v1/regions/:regionId/stores", handleCreateStore);
 app.post("/api/v1/stores/:storeId/reviews", handleCreateReview);
 app.post("/api/v1/missions/:missionId/challenge", handleCreateMission);

@@ -1,5 +1,4 @@
-import { UserSignUpRequest } from "../dtos/user.dto.js"; //인터페이스 가져오기 
-import { responseFromUser } from "../dtos/user.dto.js";
+import { UserSignUpRequest, UserSignUpResponse } from "../dtos/user.dto.js"; //인터페이스 가져오기 
 import {
   addUser,
   getUser,
@@ -7,12 +6,14 @@ import {
   setPreference,
 } from "../repositories/user.repository.js";
 
-export const userSignUp = async (data: UserSignUpRequest) => {
+export const userSignUp = async (
+  data: UserSignUpRequest,
+): Promise<UserSignUpResponse> => {
   const joinUserId = await addUser({
     email: data.email,
     name: data.name,
     gender: data.gender,
-    birth: new Date(data.birth), // 문자열을 Date 객체로 변환해서 넘겨줍니다. 
+    birth: new Date(data.birth),
     address: data.address,
     detailAddress: data.detailAddress,
     phoneNumber: data.phoneNumber,
@@ -26,8 +27,13 @@ export const userSignUp = async (data: UserSignUpRequest) => {
     await setPreference(joinUserId, preference);
   }
 
-  const user = await getUser(joinUserId);
   const preferences = await getUserPreferencesByUserId(joinUserId);
 
-  return responseFromUser( user, preferences );
+  return {
+    userId: joinUserId,
+    preferences: preferences
+      .map((preference) => preference.foodCategory?.food)
+      .filter((food) => food !== undefined)
+      .map((food) => String(food)),
+  };
 };
