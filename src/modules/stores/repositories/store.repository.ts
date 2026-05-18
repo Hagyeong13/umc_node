@@ -1,4 +1,3 @@
-import { ResultSetHeader, RowDataPacket } from "mysql2";
 import { prisma } from "../../../db.config.js";
 import { CreateStoreRequest } from "../dtos/store.dto.js";
 
