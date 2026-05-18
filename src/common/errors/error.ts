@@ -43,3 +43,36 @@ export class StoreCreateFailedError extends AppError {
     });
   }
 }
+
+export class MissionNotFoundError extends AppError {
+  constructor(data?: unknown) {
+    super({
+      errorCode: "M001",
+      statusCode: 404,
+      message: "존재하지 않는 미션입니다.",
+      data,
+    });
+  }
+}
+
+export class MissionAlreadyChallengedError extends AppError {
+  constructor(data?: unknown) {
+    super({
+      errorCode: "M002",
+      statusCode: 409,
+      message: "이미 도전 중인 미션입니다.",
+      data,
+    });
+  }
+}
+
+export class UserMissionCreateFailedError extends AppError {
+  constructor(data?: unknown) {
+    super({
+      errorCode: "M003",
+      statusCode: 500,
+      message: "도전 미션 조회에 실패했습니다.",
+      data,
+    });
+  }
+}
