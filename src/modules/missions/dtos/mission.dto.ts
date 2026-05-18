@@ -3,11 +3,22 @@ export interface ChallengeMissionRequest {
 }
 
 export interface UserMissionRow {
+  /** 사용자 미션 ID */
   userMissionId: number;
+
+  /** 사용자 ID */
   userId: number | null;
+
+  /** 미션 ID */
   missionId: number | null;
+
+  /** 미션 진행 상태 */
   status: "READY" | "DONE" | null;
+
+  /** 생성일 */
   createdAt: Date | null;
+
+  /** 수정일 */
   updatedAt: Date | null;
 }
 
