@@ -16,8 +16,6 @@ import {
 } from "./modules/missions/controllers/mission.controller.js";
 
 import {
-  handleCreateStore,
-  handleListStoreReviews,
 } from "./modules/stores/controllers/store.controller.js";
 
 import { RegisterRoutes } from "./generated/routes.js";
@@ -42,11 +40,8 @@ RegisterRoutes(router);
 app.use("/api/v1", router);
 
 // 직접 작성한 라우터 등록
-app.post("/api/v1/regions/:regionId/stores", handleCreateStore);
 app.post("/api/v1/stores/:storeId/reviews", handleCreateReview);
 app.post("/api/v1/missions/:missionId/challenge", handleCreateMission);
-
-app.get("/api/v1/stores/:storeId/reviews", handleListStoreReviews);
 app.get("/api/v1/stores/:storeId/missions", handleListStoreMissions);
 app.get("/api/v1/users/:userId/missions/ongoing", handleListOngoingUserMissions);
 app.get("/api/v1/users/:userId/reviews", handleListMyReviews);

@@ -5,33 +5,39 @@
 
 import { CreateStoreRequest, responseFromReviews, responseFromStore, ReviewListResponse } from "../dtos/store.dto.js";
 import { addStore, getAllStoreReviews, getRegion, getStore } from "../repositories/store.repository.js";
+import { RegionNotFoundError, StoreCreateFailedError, StoreNotFoundError } from "../../../common/errors/error.js";
 
 export const createStore = async (regionId : number, data : CreateStoreRequest) => {
-    //1) 지역 id 받은 거 이미 존재하는지
-    const region = await getRegion(regionId);
+  const region = await getRegion(regionId);
 
-    //2) 없음 에러
-    if(region===null) {
-        throw new Error("없는 지역");
-    }
+  //2) 없음 에러
+  if(region===null) {
+    throw new RegionNotFoundError({ regionId });
+  }
 
-    //2) 있음 addStore
-    const storeId = await addStore(regionId, data);
+  //2) 있음 addStore
+  const storeId = await addStore(regionId, data);
 
-    //3) 응답으로 추가된 가게 정보 전달
-    const store = await getStore(storeId);
+  //3) 응답으로 추가된 가게 정보 전달
+  const store = await getStore(storeId);
 
-    if (store === null) {
-        throw new Error("가게 생성 후 조회에 실패했습니다.");
-    }
+  if (store === null) {
+    throw new StoreCreateFailedError({ storeId });
+  }
 
-    return responseFromStore(store);
+  return responseFromStore(store);
 };
 
 export const listStoreReviews = async (
   storeId: number,
   cursor: number
 ): Promise<ReviewListResponse> => {
+  const store = await getStore(storeId);
+
+  if (store === null) {
+    throw new StoreNotFoundError({ storeId });
+  }
+
   const reviews = await getAllStoreReviews(storeId, cursor);
 
   return responseFromReviews(reviews);

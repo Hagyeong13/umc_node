@@ -37,7 +37,17 @@ export const bodyToStore = (body: CreateStoreRequest) => {
   };
 };
 
-export const responseFromStore = (store: StoreRow) => {
+export interface StoreResponse {
+  storeId: number;
+  regionId: number;
+  name: string;
+  ceoNumber: number;
+  category: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const responseFromStore = (store: StoreRow) : StoreResponse => {
   return {
     storeId: store.store_id,
     regionId: store.region_id,

@@ -1,10 +1,10 @@
 export interface ApiResponse<T> {
   resultType: "SUCCESS";
   error: null;
-  data: T;
+  success: T;
 }
-export const success = <T>(data: T): ApiResponse<T> => ({
+export const success = <T>(success: T): ApiResponse<T> => ({
   resultType: "SUCCESS",
   error: null,
-  data,
+  success,
 });

@@ -1,52 +1,33 @@
-import { Request, Response, NextFunction } from "express";
-import { StatusCodes } from "http-status-codes";
-
-import {  createStore, listStoreReviews } from "../services/store.service.js";
-import { bodyToStore, CreateStoreRequest } from "../dtos/store.dto.js";
+import { Body, Controller, Get, Path, Post, Query, Route, Tags } from "tsoa";
+import { createStore, listStoreReviews } from "../services/store.service.js";
+import { bodyToStore, CreateStoreRequest, ReviewListResponse, StoreResponse } from "../dtos/store.dto.js";
+import { ApiResponse, success } from "../../../common/responses/response.js";
 
 // 핸들러 만들기
 // 1) regionId 꺼내기
 // 2) body를 DTO로 정리해서 service에 넘기기
 // 3) 성공 응답 보내기
 
-export const handleCreateStore= async (req: Request, res: Response, next: NextFunction ) => {
-    try {
-    // 1) regionId 꺼내기
-    const regionId = Number(req.params.regionId);
+@Route("")
+@Tags("Stores")
+export class StoreController extends Controller {
+  @Post("regions/{regionId}/stores")
+  public async handleCreateStore(
+    @Path() regionId: number,
+    @Body() body: CreateStoreRequest
+  ): Promise<ApiResponse<StoreResponse>> {
+    const store = await createStore(regionId, bodyToStore(body));
 
-    // 2) body를 DTO로 정리해서 service에 넘기기
-    const store = await createStore(
-      regionId,
-      bodyToStore(req.body as CreateStoreRequest)
-    );
+    return success(store);
+  }
 
-    // 3) 성공 응답 보내기
-    res.status(StatusCodes.OK).json({
-      result: store,
-    });
+  @Get("stores/{storeId}/reviews")
+  public async handleListStoreReviews(
+    @Path() storeId: number,
+    @Query() cursor?: number
+  ): Promise<ApiResponse<ReviewListResponse>> {
+    const reviews = await listStoreReviews(storeId, cursor ?? 0);
 
-  } catch (err) {
-    next(err);
+    return success(reviews);
   }
 }
-
-export const handleListStoreReviews = async (
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> => {
-  try {
-    const storeId = parseInt(req.params.storeId as string, 10);
-
-    const cursor =
-      typeof req.query.cursor === "string"
-        ? parseInt(req.query.cursor, 10)
-        : 0;
-
-    const reviews = await listStoreReviews(storeId, cursor);
-
-    res.status(StatusCodes.OK).json(reviews);
-  } catch (err) {
-    next(err);
-  }
-};
