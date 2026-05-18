@@ -5,11 +5,6 @@ import morgan from "morgan";
 import cookieParser from "cookie-parser";
 
 import {
-  handleCreateReview,
-  handleListMyReviews,
-} from "./modules/reviews/controllers/review.controller.js";
-
-import {
 } from "./modules/stores/controllers/store.controller.js";
 
 import { RegisterRoutes } from "./generated/routes.js";
@@ -32,10 +27,6 @@ app.use(cookieParser());
 const router = express.Router();
 RegisterRoutes(router);
 app.use("/api/v1", router);
-
-// 직접 작성한 라우터 등록
-app.post("/api/v1/stores/:storeId/reviews", handleCreateReview);
-app.get("/api/v1/users/:userId/reviews", handleListMyReviews);
 
 // 전역 에러 핸들러
 app.use((err: AppError, req: Request, res: Response, next: NextFunction) => {

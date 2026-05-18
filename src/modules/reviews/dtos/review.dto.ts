@@ -16,6 +16,17 @@ export interface ReviewRow {
   updated_at: string;
 }
 
+export interface ReviewResponse {
+  reviewId: number;
+  userId: number;
+  storeId: number;
+  star: number;
+  content: string;
+  picture: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export const bodyToReview = (body: CreateReviewRequest) => {
   return {
     userId: body.userId,
@@ -25,7 +36,7 @@ export const bodyToReview = (body: CreateReviewRequest) => {
   };
 };
 
-export const responseFromReview = (review: ReviewRow) => {
+export const responseFromReview = (review: ReviewRow) : ReviewResponse => {
   return {
     reviewId: review.review_id,
     userId: review.user_id,
