@@ -1,9 +1,8 @@
-import { Body, Controller, Get, Path, Post, Query, Route, Tags } from "tsoa";
-import { Request, Response, NextFunction } from "express";
-import { StatusCodes } from "http-status-codes";
+import { Body, Controller, Get, Path, Post, Query, Route, SuccessResponse, Tags, Response as TsoaResponse } from "tsoa";
 import { createReview, listMyReviews } from "../services/review.service.js";
 import { bodyToReview, CreateReviewRequest, MyReviewListResponse, ReviewResponse } from "../dtos/review.dto.js";
 import { ApiResponse, success } from "../../../common/responses/response.js";
+import { ReviewCreateFailedError, ReviewStoreNotFoundError } from "../../../common/errors/error.js";
 
 // 핸들러 만들기
 // 1) storeId 꺼내기
@@ -13,9 +12,18 @@ import { ApiResponse, success } from "../../../common/responses/response.js";
 @Route("")
 @Tags("Reviews")
 export class ReviewController extends Controller {
+  /**
+   * 리뷰 생성 API
+   * @summary 사용자가 리뷰를 작성합니다.
+   */
   @Post("stores/{storeId}/reviews")
+  @SuccessResponse(200, "리뷰 작성 성공")
+  @TsoaResponse<ReviewCreateFailedError>(500,"리뷰 생성 후 조회 실패했습니다.")
+  @TsoaResponse<ReviewStoreNotFoundError>(404,"존재하지 않는 가게입니다.")
   public async handleCreateReview (
+    /** 작성할 가게 ID */
     @Path() storeId : number,
+    /**리뷰 생성 요청 body */
     @Body() body : CreateReviewRequest
   ) : Promise<ApiResponse<ReviewResponse>>{
     const review = await createReview(
@@ -27,8 +35,11 @@ export class ReviewController extends Controller {
   }
 
   @Get("users/{userId}/reviews")
+  @SuccessResponse(200, "사용자 리뷰 목록 보기 성공")
   public async handleListMyReviews (
+    /**리뷰 확인 사용자 ID */
     @Path() userId : number,
+    /** 다음 페이지 조회를 위한 cursor */
     @Query() cursor? : number
   ): Promise<ApiResponse<MyReviewListResponse>> {
     const reviews = await listMyReviews(userId, cursor??0);
