@@ -76,3 +76,25 @@ export class UserMissionCreateFailedError extends AppError {
     });
   }
 }
+
+export class ReviewStoreNotFoundError extends AppError {
+  constructor(data?: unknown) {
+    super({
+      errorCode: "RV001",
+      statusCode: 404,
+      message: "존재하지 않는 가게입니다.",
+      data,
+    });
+  }
+}
+
+export class ReviewCreateFailedError extends AppError {
+  constructor(data?: unknown) {
+    super({
+      errorCode: "RV002",
+      statusCode: 500,
+      message: "리뷰 생성 후 조회 실패했습니다.",
+      data,
+    });
+  }
+}
