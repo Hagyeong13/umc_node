@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Middlewares, Post, Route, Request, Tags } from "tsoa";
-import { UserSignUpRequest, UserSignUpResponse,  } from "../dtos/user.dto.js";
+import { Body, Controller, Get, Middlewares, Post, Route, Request, Tags, Response as TsoaResponse} from "tsoa";
+import { UserSignUpRequest, UserSignUpResponse } from "../dtos/user.dto.js";
 import { userSignUp } from "../services/user.service.js";
 import { authorizeUser } from "../../../common/middlewares/auth.middleware.js";
 import { Request as ExpressRequest } from "express";
@@ -9,13 +9,18 @@ import { ApiResponse, success } from "../../../common/responses/response.js";
 @Tags("Users") // Swagger 태그
 export class UserController extends Controller
 {
-  @Post("signup") // 엔드포인드 정의
-  public async handleUserSignUp(@Body() body: UserSignUpRequest) : Promise<ApiResponse<UserSignUpResponse>>
-  {
-    console.log("회원가입을 요청했습니다!");
-    console.log("body:", body);
-    const user = await userSignUp(body); //서비스 로직 호출
-    return success(user); //성공 응답 보내기
+    /**
+   * 회원가입 API
+   * @summary 회원가입을 처리하는 엔드포인트입니다.
+   */
+  @Post("signup")
+  @TsoaResponse<ApiResponse<UserSignUpResponse>>(200, "회원가입 성공")
+  @TsoaResponse<ApiResponse<null>>(400, "중복된 이메일 에러")
+  public async handleUserSignUp(
+    @Body() body: UserSignUpRequest
+  ): Promise<ApiResponse<UserSignUpResponse>> {
+    const user = await userSignUp(body);
+    return success(user);
   }
 
   @Get("guest")

@@ -10,10 +10,18 @@ import {
 import { RegisterRoutes } from "./generated/routes.js";
 import { AppError } from "./common/errors/app.error.js";
 
+import swaggerUi from "swagger-ui-express";
+// ESM 환경에서는 JSON 파일을 가져올 때 아래와 같이 처리합니다.
+import path from "path";
+import fs from "fs";
+
 dotenv.config();
 
 const app: Express = express();
 const port = process.env.PORT || 3000;
+const swaggerFile = JSON.parse(
+  fs.readFileSync(path.resolve("dist/swagger.json"), "utf8")
+);
 
 // 미들웨어 설정
 app.use(cors());
@@ -22,6 +30,7 @@ app.use(express.static("public"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerFile));
 
 // tsoa 라우터 등록
 const router = express.Router();

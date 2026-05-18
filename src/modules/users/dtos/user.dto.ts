@@ -11,6 +11,8 @@ export interface UserSignUpRequest {
 }
 
 export interface UserSignUpResponse {
+  /** 유저 아이디*/
   userId: number;
+  /** 선호 카테고리 ID 배열 (예: [1, 2]) */
   preferences: string[];
 }
