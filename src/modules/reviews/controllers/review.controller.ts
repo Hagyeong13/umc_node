@@ -34,6 +34,10 @@ export class ReviewController extends Controller {
     return success(review);
   }
 
+  /**
+   * 리뷰 목록 조회 API
+   * @summary 사용자가 작성한 리뷰를 조회합니다.
+   */
   @Get("users/{userId}/reviews")
   @SuccessResponse(200, "사용자 리뷰 목록 보기 성공")
   public async handleListMyReviews (
