@@ -1,3 +1,4 @@
+import { MissionAlreadyChallengedError, MissionNotFoundError, UserMissionCreateFailedError } from "../../../common/errors/error.js";
 import { ChallengeMissionRequest, responseFromOngoingMissions, responseFromStoreMissions, responseFromUserMission } from "../dtos/mission.dto.js";
 import { addUserMission, getMission, getOngoingUserMissions, getStoreMissions, getUserMission, getUserMissionById } from "../repositories/mission.repository.js";
 
@@ -6,14 +7,17 @@ export const challengeMission = async ( missionId: number, data: ChallengeMissio
   const mission = await getMission(missionId);
 
   if (mission === null) {
-    throw new Error("존재하지 않는 미션입니다.");
+    throw new MissionNotFoundError({ missionId });
   }
 
   // 2. 이미 도전 중인지 확인
   const userMission = await getUserMission(data.userId,missionId);
 
   if (userMission !== null) {
-    throw new Error("이미 도전 중인 미션입니다.");
+    throw new MissionAlreadyChallengedError({
+      userId: data.userId,
+      missionId,
+    });
   }
 
   // 3. user_mission 추가
@@ -25,7 +29,7 @@ export const challengeMission = async ( missionId: number, data: ChallengeMissio
   );
 
   if (createdUserMission === null) {
-    throw new Error("도전 미션 조회에 실패했습니다.");
+    throw new UserMissionCreateFailedError({ userMissionId });
   }
 
   // 5. 응답 형태 변환
