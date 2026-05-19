@@ -28,11 +28,11 @@ export class MissionController extends Controller {
     @Request() req: Express.Request
   ): Promise<ApiResponse<Awaited<ReturnType<typeof challengeMission>>>> {
     
-    const user = req.user as { id: number; email: string };
+    const user = req.user as { userId: number; email: string };
 
     const userMission = await challengeMission(
       missionId,
-      user.id
+      user.userId
     );
 
     return success(userMission);
@@ -60,16 +60,15 @@ export class MissionController extends Controller {
    * @summary 특정 사용자가 진행 중인 미션 목록을 cursor 기반으로 조회합니다.
    */
 
-  @Get("users/{userId}/missions/ongoing")
+  @Get("users/me/missions/ongoing")
   @SuccessResponse(200, "진행 중인 미션 목록 조회 성공")
   public async handleListOngoingUserMissions(
-    /** 진행 중인 미션을 조회할 사용자 ID */
     @Request() req: Express.Request,
-    /** 페이지네이션 cursor 값 */
     @Query() cursor?: number
   ): Promise<ApiResponse<OngoingMissionListResponse>> {
-    const user = req.user as { id: number; email: string };
-    const missions = await listOngoingUserMissions(user.id, cursor ?? 0);
+    const user = req.user as { userId: number; email: string; name: string };
+
+    const missions = await listOngoingUserMissions(user.userId, cursor ?? 0);
 
     return success(missions);
   }

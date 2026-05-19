@@ -28,13 +28,13 @@ export class ReviewController extends Controller {
     @Body() body : CreateReviewRequest
   ) : Promise<ApiResponse<ReviewResponse>>{
     const user = req.user as {
-      id: number;
+      userId: number;
       email: string;
     };
-    
+
     const review = await createReview(
       storeId,
-      user.id,
+      user.userId,
       bodyToReview(body)
     );
 
@@ -45,15 +45,16 @@ export class ReviewController extends Controller {
    * 리뷰 목록 조회 API
    * @summary 사용자가 작성한 리뷰를 조회합니다.
    */
-  @Get("users/{userId}/reviews")
-  @SuccessResponse(200, "사용자 리뷰 목록 보기 성공")
-  public async handleListMyReviews (
-    /**리뷰 확인 사용자 ID */
-    @Path() userId : number,
-    /** 다음 페이지 조회를 위한 cursor */
-    @Query() cursor? : number
+  @Get("users/me/reviews")
+  @SuccessResponse(200, "내 리뷰 목록 보기 성공")
+  public async handleListMyReviews(
+    @Request() req: Express.Request,
+    @Query() cursor?: number
   ): Promise<ApiResponse<MyReviewListResponse>> {
-    const reviews = await listMyReviews(userId, cursor??0);
+    const user = req.user as { userId: number; email: string; name: string };
+
+    const reviews = await listMyReviews(user.userId, cursor ?? 0);
+
     return success(reviews);
   }
 }

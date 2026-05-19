@@ -38,6 +38,15 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerFile));
 app.use(passport.initialize());
+
+const isLogin = passport.authenticate('jwt', { session: false });
+
+app.post("/api/v1/stores/:storeId/reviews", isLogin);
+app.post("/api/v1/regions/:regionId/stores", isLogin);
+app.post("/api/v1/missions/:missionId/challenge", isLogin);
+app.get("/api/v1/users/me/reviews", isLogin);
+app.get("/api/v1/users/me/missions/ongoing", isLogin);
+
 // tsoa 라우터 등록
 const router = express.Router();
 RegisterRoutes(router);
@@ -64,8 +73,6 @@ app.use((err: AppError, req: Request, res: Response, next: NextFunction) => {
 app.listen(port, () => {
   console.log(`[server]: Server is running at http://localhost:${port}`);
 });
-
-const isLogin = passport.authenticate('jwt', { session: false });
 
 app.get("/mypage", isLogin, (req: Request, res: Response) => {
   const user = req.user as {
