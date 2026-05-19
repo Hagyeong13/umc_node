@@ -1,5 +1,4 @@
 import { prisma } from "../../../db.config.js";
-import { ChallengeMissionRequest } from "../dtos/mission.dto.js";
 
 // 1. 미션 존재
 export const getMission = async (missionId:number):Promise<any|null>=>{
@@ -23,11 +22,11 @@ export const getUserMission = async (userId:number, missionId : number) : Promis
 // 3. 추가
 export const addUserMission = async (
   missionId: number,
-  data: ChallengeMissionRequest
+  userId : number
 ): Promise<number> => {
   const created = await prisma.userMission.create({
     data: {
-      userId: data.userId,
+      userId: userId,
       missionId,
       status: "READY",
     },

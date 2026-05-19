@@ -15,7 +15,13 @@ import swaggerUi from "swagger-ui-express";
 import path from "path";
 import fs from "fs";
 
+import passport from "passport";
+import { googleStrategy, jwtStrategy } from "./auth.config.js";
+import { prisma } from "./db.config.js";
+
 dotenv.config();
+passport.use(googleStrategy);
+passport.use(jwtStrategy);
 
 const app: Express = express();
 const port = process.env.PORT || 3000;
@@ -31,7 +37,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerFile));
-
+app.use(passport.initialize());
 // tsoa 라우터 등록
 const router = express.Router();
 RegisterRoutes(router);
@@ -58,3 +64,62 @@ app.use((err: AppError, req: Request, res: Response, next: NextFunction) => {
 app.listen(port, () => {
   console.log(`[server]: Server is running at http://localhost:${port}`);
 });
+
+const isLogin = passport.authenticate('jwt', { session: false });
+
+app.get("/mypage", isLogin, (req: Request, res: Response) => {
+  const user = req.user as {
+    id: number;
+    email: string;
+    name: string;
+  } | undefined;
+
+  if (!user) {
+    return res.status(401).json({
+      resultType: "FAIL",
+      error: {
+        errorCode: "UNAUTHORIZED",
+        reason: "인증 정보가 없습니다.",
+        data: null,
+      },
+      success: null,
+    });
+  }
+
+  return res.status(200).json({
+    resultType: "SUCCESS",
+    error: null,
+    success: {
+      message: `인증 성공! ${user.name}님의 마이페이지입니다.`,
+      user,
+    },
+  });
+});
+
+app.get(
+  "/oauth2/login/google",
+  passport.authenticate("google", {
+    scope: ["email", "profile"],
+    session: false,
+  })
+);
+
+app.get(
+  "/oauth2/callback/google",
+  passport.authenticate("google", {
+    session: false,
+    failureRedirect: "/login",
+  }),
+  (req: Request, res: Response) => {
+    const tokens = req.user as {
+      accessToken: string;
+      refreshToken: string;
+    };
+
+    return res.status(200).json({
+      resultType: "SUCCESS",
+      error: null,
+      success: tokens,
+    });
+  }
+);

@@ -1,8 +1,8 @@
 import { MissionAlreadyChallengedError, MissionNotFoundError, UserMissionCreateFailedError } from "../../../common/errors/error.js";
-import { ChallengeMissionRequest, responseFromOngoingMissions, responseFromStoreMissions, responseFromUserMission } from "../dtos/mission.dto.js";
+import { responseFromOngoingMissions, responseFromStoreMissions, responseFromUserMission } from "../dtos/mission.dto.js";
 import { addUserMission, getMission, getOngoingUserMissions, getStoreMissions, getUserMission, getUserMissionById } from "../repositories/mission.repository.js";
 
-export const challengeMission = async ( missionId: number, data: ChallengeMissionRequest) => {
+export const challengeMission = async ( missionId: number, userId : number ) => {
   // 1. 미션 존재 여부 확인
   const mission = await getMission(missionId);
 
@@ -11,17 +11,17 @@ export const challengeMission = async ( missionId: number, data: ChallengeMissio
   }
 
   // 2. 이미 도전 중인지 확인
-  const userMission = await getUserMission(data.userId,missionId);
+  const userMission = await getUserMission(userId,missionId);
 
   if (userMission !== null) {
     throw new MissionAlreadyChallengedError({
-      userId: data.userId,
+      userId: userId,
       missionId,
     });
   }
 
   // 3. user_mission 추가
-  const userMissionId = await addUserMission(missionId,data);
+  const userMissionId = await addUserMission(missionId,userId);
 
   // 4. 추가된 user_mission 조회
   const createdUserMission = await getUserMissionById(

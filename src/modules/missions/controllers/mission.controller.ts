@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Path, Post, Query, Route, SuccessResponse, Tags,Response as TsoaResponse } from "tsoa";
+import { Request, Controller, Get, Path, Post, Query, Route, SuccessResponse, Tags,Response as TsoaResponse } from "tsoa";
 import { challengeMission, listOngoingUserMissions, listStoreMissions } from "../services/mission.service.js";
-import { bodyToChallengeMission, ChallengeMissionRequest, OngoingMissionListResponse, StoreMissionListResponse } from "../dtos/mission.dto.js";
+import { OngoingMissionListResponse, StoreMissionListResponse } from "../dtos/mission.dto.js";
 import { ApiResponse, success } from "../../../common/responses/response.js";
 import { MissionAlreadyChallengedError, MissionNotFoundError, UserMissionCreateFailedError } from "../../../common/errors/error.js";
 
@@ -25,11 +25,14 @@ export class MissionController extends Controller {
     /** 도전할 미션 ID */
     @Path() missionId: number,
     /** 미션 도전 요청 body */
-    @Body() body: ChallengeMissionRequest
+    @Request() req: Express.Request
   ): Promise<ApiResponse<Awaited<ReturnType<typeof challengeMission>>>> {
+    
+    const user = req.user as { id: number; email: string };
+
     const userMission = await challengeMission(
       missionId,
-      bodyToChallengeMission(body)
+      user.id
     );
 
     return success(userMission);
@@ -61,11 +64,12 @@ export class MissionController extends Controller {
   @SuccessResponse(200, "진행 중인 미션 목록 조회 성공")
   public async handleListOngoingUserMissions(
     /** 진행 중인 미션을 조회할 사용자 ID */
-    @Path() userId: number,
+    @Request() req: Express.Request,
     /** 페이지네이션 cursor 값 */
     @Query() cursor?: number
   ): Promise<ApiResponse<OngoingMissionListResponse>> {
-    const missions = await listOngoingUserMissions(userId, cursor ?? 0);
+    const user = req.user as { id: number; email: string };
+    const missions = await listOngoingUserMissions(user.id, cursor ?? 0);
 
     return success(missions);
   }

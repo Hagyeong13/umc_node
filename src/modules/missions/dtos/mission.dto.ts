@@ -1,7 +1,3 @@
-export interface ChallengeMissionRequest {
-  userId: number;
-}
-
 export interface UserMissionRow {
   /** 사용자 미션 ID */
   userMissionId: number;
@@ -51,12 +47,6 @@ export interface OngoingMissionListResponse {
     cursor: number | null;
   };
 }
-
-export const bodyToChallengeMission = (body: ChallengeMissionRequest) => {
-  return {
-    userId: body.userId,
-  };
-};
 
 export const responseFromUserMission = (userMission: UserMissionRow) => {
   return {
