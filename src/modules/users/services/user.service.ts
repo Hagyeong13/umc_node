@@ -1,16 +1,15 @@
-import { DuplicateUserEmailError } from "../../../common/errors/error.js";
 import { UserSignUpRequest, UserSignUpResponse } from "../dtos/user.dto.js"; //인터페이스 가져오기 
 import {
-  addUser,
-  getUser,
+  upsertUser,
   getUserPreferencesByUserId,
   setPreference,
+  deletePreferencesByUserId,
 } from "../repositories/user.repository.js";
 
 export const userSignUp = async (
   data: UserSignUpRequest,
 ): Promise<UserSignUpResponse> => {
-  const joinUserId = await addUser({
+  const joinUserId = await upsertUser({
     email: data.email,
     name: data.name,
     gender: data.gender,
@@ -20,9 +19,7 @@ export const userSignUp = async (
     phoneNumber: data.phoneNumber,
   });
 
-  if (joinUserId === null) {
-    throw new DuplicateUserEmailError("이미 존재하는 이메일입니다.", data);
-  }
+  await deletePreferencesByUserId(joinUserId);
 
   for (const preference of data.preferences) {
     await setPreference(joinUserId, preference);

@@ -1,18 +1,29 @@
-import { ResultSetHeader, RowDataPacket } from "mysql2";
 import { prisma } from "../../../db.config.js";
 
 // 1. User 데이터 삽입
 // User 데이터 삽입
-export const addUser = async (data: any) => {
-  // 1. 이미 존재하는 이메일인지 확인
-  const user = await prisma.user.findFirst({ where: { email: data.email } });
-  
+export const upsertUser = async (data: any) => {
+  const user = await prisma.user.findFirst({
+    where: { email: data.email },
+  });
+
   if (user) {
-    return null;
+    const updated = await prisma.user.update({
+      where: { userId: user.userId },
+      data: {
+        name: data.name,
+        gender: data.gender,
+        birth: data.birth,
+        address: data.address,
+        detailAddress: data.detailAddress,
+        phoneNumber: data.phoneNumber,
+      },
+    });
+
+    return updated.userId;
   }
 
-  // 2. 새로운 유저 생성
-  const created = await prisma.user.create({ 
+  const created = await prisma.user.create({
     data: {
       email: data.email,
       name: data.name,
@@ -21,7 +32,7 @@ export const addUser = async (data: any) => {
       address: data.address,
       detailAddress: data.detailAddress,
       phoneNumber: data.phoneNumber,
-    } 
+    },
   });
 
   return created.userId;
@@ -49,5 +60,11 @@ export const getUserPreferencesByUserId = async (userId: number) => {
       foodCategory: true,
     },
     orderBy: { foodCategoryId: "asc" },
+  });
+};
+
+export const deletePreferencesByUserId = async (userId: number) => {
+  await prisma.preferFoodCategory.deleteMany({
+    where: { userId },
   });
 };
