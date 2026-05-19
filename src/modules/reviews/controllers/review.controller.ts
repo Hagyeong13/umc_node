@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Path, Post, Query, Route, SuccessResponse, Tags, Response as TsoaResponse } from "tsoa";
+import { Request, Body, Controller, Get, Path, Post, Query, Route, SuccessResponse, Tags, Response as TsoaResponse } from "tsoa";
 import { createReview, listMyReviews } from "../services/review.service.js";
 import { bodyToReview, CreateReviewRequest, MyReviewListResponse, ReviewResponse } from "../dtos/review.dto.js";
 import { ApiResponse, success } from "../../../common/responses/response.js";
@@ -23,11 +23,18 @@ export class ReviewController extends Controller {
   public async handleCreateReview (
     /** 작성할 가게 ID */
     @Path() storeId : number,
+    @Request() req: Express.Request,
     /**리뷰 생성 요청 body */
     @Body() body : CreateReviewRequest
   ) : Promise<ApiResponse<ReviewResponse>>{
+    const user = req.user as {
+      id: number;
+      email: string;
+    };
+    
     const review = await createReview(
       storeId,
+      user.id,
       bodyToReview(body)
     );
 

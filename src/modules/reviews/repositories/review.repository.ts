@@ -11,10 +11,10 @@ export const getStore = async (storeId:number) : Promise<any|null> => {
 }
 
 //2) 리뷰 저장
-export const addReview = async ( storeId: number, data: CreateReviewRequest ): Promise<number> => {
+export const addReview = async ( storeId: number, userId: number, data: CreateReviewRequest ): Promise<number> => {
   const created = await prisma.review.create({
     data: {
-      userId: data.userId,
+      userId,
       storeId,
       star: data.star,
       content: data.content,

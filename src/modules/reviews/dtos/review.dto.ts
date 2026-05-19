@@ -1,5 +1,4 @@
 export interface CreateReviewRequest {
-  userId: number;
   star: number;
   content: string;
   picture?: string | null;
@@ -29,7 +28,6 @@ export interface ReviewResponse {
 
 export const bodyToReview = (body: CreateReviewRequest) => {
   return {
-    userId: body.userId,
     star: body.star,
     content: body.content,
     picture: body.picture || null,

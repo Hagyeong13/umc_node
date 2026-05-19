@@ -2,7 +2,7 @@ import { ReviewCreateFailedError, ReviewStoreNotFoundError } from "../../../comm
 import { CreateReviewRequest, MyReviewListResponse, responseFromMyReviews, responseFromReview } from "../dtos/review.dto.js";
 import { addReview, getMyReviews, getReview, getStore } from "../repositories/review.repository.js";
 
-export const createReview = async (storeId:number,data:CreateReviewRequest) => {
+export const createReview = async (storeId:number, userId: number,data:CreateReviewRequest) => {
     
     //리뷰 가게 있는지 확인
     const store = await getStore(storeId);
@@ -11,7 +11,7 @@ export const createReview = async (storeId:number,data:CreateReviewRequest) => {
     }
 
     //리뷰 추가
-    const reviewId = await addReview(storeId, data);
+    const reviewId = await addReview(storeId, userId, data);
     
     //추가한 거 조회
     const review = await getReview(reviewId);
